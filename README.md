@@ -22,4 +22,13 @@ CIWS 原有元数据也列出 1.7。当前构建使用公开的 CE 16.7.4.0，�
 
 在 `mods/<名称>` 下放置 About、资源和 `Source/<名称>.csproj`。目录名与程序集名保持一致。公共引用由根目录的 Directory.Build 文件提供。
 
-Actions 支持按目录名手动构建。推送形如 `SimpleShelter/v1.0.0` 的标签会为该模组创建独立的 GitHub Release。工坊上传尚未启用。
+每个模组独立打标签。CI 将版本写入发布包的 About.xml，创建 GitHub Release，并更新已绑定的工坊条目。标签注释用作两处的更新说明，省略时取提交标题。
+
+```sh
+git tag -a SimpleShelter/v1.0.0 -m "新增一键避难"
+git push origin SimpleShelter/v1.0.0
+```
+
+工坊 ID 写在 `mods/<名称>/About/PublishedFileId.txt`。未绑定的模组只发 GitHub。新条目在 Actions 里选 `bootstrap`，填写单个模组目录名。它会创建私密条目，将结果页的 ID 写入上述文件并提交后，检查工坊介绍和封面，再手动设为公开。已有条目直接填写 ID，更新时保留原有可见性。
+
+所有模组共用 `steam-workshop` 环境的 `STEAM_USERNAME` 和 `STEAM_CONFIG_VDF_BASE64`。手动运行 `verify` 可检查登录，不会上传内容。
