@@ -1,0 +1,10 @@
+<ModMetaData>
+  <name>一键避难</name>
+  <packageId>ch4acko3.simpleshelter</packageId>
+  <author>CH4AcKO3</author>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li></modDependencies>
+  <loadAfter><li>orion.hospitality</li></loadAfter>
+  <incompatibleWith><li>seekiworksmod.no17</li></incompatibleWith>
+  <description>右键底栏的避难按钮选择当前地图的活动区，左键开启或解除避难。征召命令优先。</description>
+</ModMetaData>

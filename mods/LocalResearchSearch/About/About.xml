@@ -1,0 +1,17 @@
+<ModMetaData>
+  <name>Research Tab Optimizer - Local Compatibility</name>
+  <author>CH4AcKO3</author>
+  <packageId>ch4acko3.localresearchsearch</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
+    <li><packageId>mrk.researchtaboptimizer</packageId><displayName>Research Tab Optimizer</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/3772721537</steamWorkshopUrl></li>
+  </modDependencies>
+  <loadAfter>
+    <li>mrk.researchtaboptimizer</li>
+    <li>cedaro.pinyinquicksearch</li>
+    <li>aoba.framework</li>
+    <li>oskarpotocki.vanillafactionsexpanded.core</li>
+  </loadAfter>
+  <description>复用科研搜索索引，支持拼音搜索和 Fortified 的隐藏科技。</description>
+</ModMetaData>

@@ -1,0 +1,14 @@
+<Defs>
+  <MainButtonDef>
+    <defName>SimpleShelter_Toggle</defName>
+    <label>避难</label>
+    <workerClass>SimpleShelter.Button</workerClass>
+    <order>499</order>
+    <minimized>true</minimized>
+  </MainButtonDef>
+  <JobDef>
+    <defName>SimpleShelter_Return</defName>
+    <driverClass>Verse.AI.JobDriver_Goto</driverClass>
+    <reportString>正在前往安全区。</reportString>
+  </JobDef>
+</Defs>

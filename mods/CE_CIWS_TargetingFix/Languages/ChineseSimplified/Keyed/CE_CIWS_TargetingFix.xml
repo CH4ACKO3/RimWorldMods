@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <CECIWSFix_SettingsCategory>CE 近防系统瞄准修复</CECIWSFix_SettingsCategory>
+  <CECIWSFix_FixInterceptSolver>连续提前量拦截求解</CECIWSFix_FixInterceptSolver>
+  <CECIWSFix_FixInterceptSolverDesc>对交叉 tick 做线性插值，修正 1 tick 预测滞后，并在目标失去可拦截弹道时停止向旧坐标倾泻剩余点射。</CECIWSFix_FixInterceptSolverDesc>
+  <CECIWSFix_FixFireControlDispersion>雷达火控散布修复</CECIWSFix_FixFireControlDispersion>
+  <CECIWSFix_FixFireControlDispersionDesc>移除首发射距锁死与随机圆盘偏移，并按下方倍率缩放近防炮连射后坐力。</CECIWSFix_FixFireControlDispersionDesc>
+  <CECIWSFix_RecoilScale>近防炮后坐力倍率：{0}</CECIWSFix_RecoilScale>
+  <CECIWSFix_RecoilScaleDesc>启用雷达火控散布修复后，应用于近防炮连射后坐力的缩放倍率。</CECIWSFix_RecoilScaleDesc>
+  <CECIWSFix_FixProjectileCollision>3D 防穿模碰撞判定</CECIWSFix_FixProjectileCollision>
+  <CECIWSFix_FixProjectileCollisionDesc>在 ExactPosition 三维空间内对拦截弹与目标弹的飞行线段做连续最近距离检测，消除高速穿模与 DrawPos 视角偏移漏判。</CECIWSFix_FixProjectileCollisionDesc>
+  <CECIWSFix_MinInterceptRadius>拦截炮弹最小近炸半径（格）：{0}</CECIWSFix_MinInterceptRadius>
+  <CECIWSFix_MinInterceptRadiusDesc>拦截来袭炮弹时使用的最小三维近炸半径（不会低于弹药自身的 collideDistance）。</CECIWSFix_MinInterceptRadiusDesc>
+  <CECIWSFix_FixTargetLockout>解除飞偏弹锁靶并修复空发射者报错</CECIWSFix_FixTargetLockout>
+  <CECIWSFix_FixTargetLockoutDesc>拦截弹飞过目标后立即允许补射，并安全处理读档后 launcher 为空的来袭弹药。</CECIWSFix_FixTargetLockoutDesc>
+  <CECIWSFix_ResetDefaults>恢复默认设置</CECIWSFix_ResetDefaults>
+</LanguageData>

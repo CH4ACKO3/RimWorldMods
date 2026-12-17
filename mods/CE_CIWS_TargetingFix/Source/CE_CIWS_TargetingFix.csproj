@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><RimWorldRef>1.6.4871</RimWorldRef></PropertyGroup>
+  <ItemGroup><Reference Include="CombatExtended" HintPath="$(CombatExtendedAssemblyPath)" Private="false" /></ItemGroup>
+</Project>

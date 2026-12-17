@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RimWorldRef>1.7.5036-unstable</RimWorldRef>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <CombatExtendedAssemblyPath Condition="'$(CombatExtendedAssemblyPath)' == ''">$(MSBuildThisFileDirectory)artifacts/refs/CombatExtended.dll</CombatExtendedAssemblyPath>
+  </PropertyGroup>
+</Project>

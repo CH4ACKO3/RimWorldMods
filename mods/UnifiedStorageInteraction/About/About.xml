@@ -1,0 +1,8 @@
+<ModMetaData>
+  <name>统一储物交互</name>
+  <packageId>ch4acko3.UnifiedStorageInteraction</packageId>
+  <author>CH4AcKO3</author>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li></modDependencies>
+  <loadAfter><li>ludeon.rimworld</li></loadAfter>
+</ModMetaData>

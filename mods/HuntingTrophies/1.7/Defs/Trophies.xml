@@ -1,0 +1,39 @@
+<Defs>
+  <ThingDef Name="HT_TrophyBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>HuntingTrophies.Trophy</thingClass>
+    <description>记录殖民地战绩的纪念雕塑。安装后，所有地图上的己方成员都能获得对相应异种或物种的加成。同类只取最高档。</description>
+    <graphicData>
+      <graphicClass>Graphic_Random</graphicClass>
+      <texPath>Things/Building/Art/SculptureSmall</texPath>
+    </graphicData>
+    <drawerType>RealtimeOnly</drawerType>
+    <rotatable>false</rotatable>
+    <passability>PassThroughOnly</passability>
+    <pathCost>15</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsArt</li></thingCategories>
+    <building><isEdifice>false</isEdifice></building>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>4</Mass>
+      <Flammability>0</Flammability>
+      <WorkToBuild>200</WorkToBuild>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="HT_TrophyBase">
+    <defName>HT_Stone</defName><label>石雕</label>
+    <graphicData><color>(165,172,175)</color></graphicData>
+    <statBases><Beauty>8</Beauty><MarketValue>75</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="HT_TrophyBase">
+    <defName>HT_Silver</defName><label>银雕</label>
+    <graphicData><color>(211,229,250)</color></graphicData>
+    <statBases><Beauty>16</Beauty><MarketValue>250</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="HT_TrophyBase">
+    <defName>HT_Gold</defName><label>金雕</label>
+    <graphicData><color>(255,200,78)</color></graphicData>
+    <statBases><Beauty>24</Beauty><MarketValue>650</MarketValue></statBases>
+  </ThingDef>
+</Defs>

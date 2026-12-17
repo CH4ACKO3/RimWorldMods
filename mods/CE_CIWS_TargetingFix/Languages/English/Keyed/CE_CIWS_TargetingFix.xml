@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <CECIWSFix_SettingsCategory>CE CIWS Targeting Fix</CECIWSFix_SettingsCategory>
+  <CECIWSFix_FixInterceptSolver>Continuous intercept solver</CECIWSFix_FixInterceptSolver>
+  <CECIWSFix_FixInterceptSolverDesc>Interpolate fractional tick crossings, remove the 1-tick prediction lag, and stop bursting at stale coordinates when a shoot line disappears.</CECIWSFix_FixInterceptSolverDesc>
+  <CECIWSFix_FixFireControlDispersion>Radar fire-control dispersion fix</CECIWSFix_FixFireControlDispersion>
+  <CECIWSFix_FixFireControlDispersionDesc>Remove shot-0 range locking and random circular shift on CIWS bursts, and apply the configured recoil multiplier instead of infantry burst climb.</CECIWSFix_FixFireControlDispersionDesc>
+  <CECIWSFix_RecoilScale>CIWS recoil scale: {0}</CECIWSFix_RecoilScale>
+  <CECIWSFix_RecoilScaleDesc>Multiplier applied to CIWS burst recoil when radar fire-control dispersion fix is enabled.</CECIWSFix_RecoilScaleDesc>
+  <CECIWSFix_FixProjectileCollision>3D anti-tunneling projectile collision</CECIWSFix_FixProjectileCollision>
+  <CECIWSFix_FixProjectileCollisionDesc>Test continuous 3D segment-to-segment closest approach in ExactPosition space so fast interceptor rounds do not tunnel past incoming shells or miss due to DrawPos camera offsets.</CECIWSFix_FixProjectileCollisionDesc>
+  <CECIWSFix_MinInterceptRadius>Minimum projectile fuse radius (cells): {0}</CECIWSFix_MinInterceptRadius>
+  <CECIWSFix_MinInterceptRadiusDesc>Minimum 3D proximity radius used when intercepting incoming projectiles (never shrinks below the round's own collideDistance).</CECIWSFix_MinInterceptRadiusDesc>
+  <CECIWSFix_FixTargetLockout>Fix receding-shot lockout and null-launcher NRE</CECIWSFix_FixTargetLockout>
+  <CECIWSFix_FixTargetLockoutDesc>Allow follow-up shots once an in-flight interceptor passes its target, and safely handle projectiles whose launcher became null on save/load.</CECIWSFix_FixTargetLockoutDesc>
+  <CECIWSFix_ResetDefaults>Reset defaults</CECIWSFix_ResetDefaults>
+</LanguageData>

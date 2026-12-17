@@ -1,0 +1,11 @@
+<ModMetaData>
+  <name>狩猎纪念碑 · Hunting Trophies</name>
+  <author>CH4ACKO3</author>
+  <packageId>ch4acko3.huntingtrophies</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependencies>
+    <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
+  </modDependencies>
+  <loadAfter><li>brrainz.harmony</li><li>ludeon.rimworld</li><li>ceteam.combatextended</li></loadAfter>
+  <description>按异种或物种积累计数，达成里程碑即可获得石、银、金雕塑。安装后全殖民地共享同类最高档加成。</description>
+</ModMetaData>

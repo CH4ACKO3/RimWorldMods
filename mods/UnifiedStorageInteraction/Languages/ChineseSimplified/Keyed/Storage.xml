@@ -1,0 +1,16 @@
+<LanguageData>
+  <USI_Other>其他操作</USI_Other>
+  <USI_Pickup>拾取</USI_Pickup>
+  <USI_Quantity>拾取指定数量</USI_Quantity>
+  <USI_Wear>强制穿戴</USI_Wear>
+  <USI_Utility>强制装备</USI_Utility>
+  <USI_Equip>装备</USI_Equip>
+  <USI_Consume>享用</USI_Consume>
+  <USI_Merge>合并</USI_Merge>
+  <USI_Work>优先工作</USI_Work>
+  <USI_Stacks>分堆</USI_Stacks>
+  <USI_Total>{0} ×{1}（{2}堆）</USI_Total>
+  <USI_All>全部拾取，受负重和体积限制</USI_All>
+  <USI_Some>跨堆指定拾取数量</USI_Some>
+  <USI_Empty>没有可拾取的物品</USI_Empty>
+</LanguageData>

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><Reference Include="CombatExtended" HintPath="$(CombatExtendedAssemblyPath)" Private="false" /></ItemGroup>
+</Project>

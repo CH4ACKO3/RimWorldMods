@@ -1,0 +1,16 @@
+<LanguageData>
+  <USI_Other>Other actions</USI_Other>
+  <USI_Pickup>Pick up</USI_Pickup>
+  <USI_Quantity>Pick up amount</USI_Quantity>
+  <USI_Wear>Force wear</USI_Wear>
+  <USI_Utility>Force equip</USI_Utility>
+  <USI_Equip>Equip</USI_Equip>
+  <USI_Consume>Consume</USI_Consume>
+  <USI_Merge>Merge</USI_Merge>
+  <USI_Work>Prioritize work</USI_Work>
+  <USI_Stacks>Stacks</USI_Stacks>
+  <USI_Total>{0} ×{1} ({2} stacks)</USI_Total>
+  <USI_All>Pick up as much as weight and bulk allow</USI_All>
+  <USI_Some>Choose a quantity across stacks</USI_Some>
+  <USI_Empty>Nothing available to pick up</USI_Empty>
+</LanguageData>

@@ -1,0 +1,50 @@
+name: Mod builds and releases
+on:
+  push:
+    branches: [main]
+    tags: ['*/v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Mod directory name or all
+        default: all
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build packages
+        shell: pwsh
+        env:
+          MOD: ${{ inputs.mod || 'all' }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^([A-Za-z0-9_]+)/v\d+\.\d+\.\d+$') { throw 'Expected Mod/vX.Y.Z' }
+            $env:MOD = $Matches[1]
+          }
+          ./Tools/Build.ps1 -Mod $env:MOD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/*/*.zip
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" */*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --latest=false
