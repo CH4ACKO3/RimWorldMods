@@ -8,10 +8,10 @@
   <CECIWSFix_RecoilScale>CIWS recoil scale: {0}</CECIWSFix_RecoilScale>
   <CECIWSFix_RecoilScaleDesc>Multiplier applied to CIWS burst recoil when radar fire-control dispersion fix is enabled.</CECIWSFix_RecoilScaleDesc>
   <CECIWSFix_FixProjectileCollision>3D anti-tunneling projectile collision</CECIWSFix_FixProjectileCollision>
-  <CECIWSFix_FixProjectileCollisionDesc>Test continuous 3D segment-to-segment closest approach in ExactPosition space so fast interceptor rounds do not tunnel past incoming shells or miss due to DrawPos camera offsets.</CECIWSFix_FixProjectileCollisionDesc>
+  <CECIWSFix_FixProjectileCollisionDesc>Test continuous 3D closest approach along the relative flight path at a shared time within the tick in ExactPosition space so fast interceptor rounds do not tunnel past incoming shells or miss due to DrawPos camera offsets.</CECIWSFix_FixProjectileCollisionDesc>
   <CECIWSFix_MinInterceptRadius>Minimum projectile fuse radius (cells): {0}</CECIWSFix_MinInterceptRadius>
   <CECIWSFix_MinInterceptRadiusDesc>Minimum 3D proximity radius used when intercepting incoming projectiles (never shrinks below the round's own collideDistance).</CECIWSFix_MinInterceptRadiusDesc>
-  <CECIWSFix_FixTargetLockout>Fix receding-shot lockout and null-launcher NRE</CECIWSFix_FixTargetLockout>
-  <CECIWSFix_FixTargetLockoutDesc>Allow follow-up shots once an in-flight interceptor passes its target, and safely handle projectiles whose launcher became null on save/load.</CECIWSFix_FixTargetLockoutDesc>
+  <CECIWSFix_FixTargetLockout>One CIWS turret per target</CECIWSFix_FixTargetLockout>
+  <CECIWSFix_FixTargetLockoutDesc>Keep firing at the same target between bursts, even with rounds in flight. Another turret can take over when the first can no longer intercept.</CECIWSFix_FixTargetLockoutDesc>
   <CECIWSFix_ResetDefaults>Reset defaults</CECIWSFix_ResetDefaults>
 </LanguageData>

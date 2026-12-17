@@ -58,7 +58,7 @@ internal static class Patch_VerbCIWS_Targeting
         }
 
         Vector3 cachedPos = VerbCIWSCommonAccess.LastExactPos(__instance);
-        targetPos = cachedPos != Vector3.negativeInfinity ? cachedPos : default;
+        targetPos = !cachedPos.Equals(Vector3.negativeInfinity) ? cachedPos : default;
 
         if (targetInfo.Thing is not T target || __instance.Caster == null || __instance.Shooter == null)
         {
@@ -100,12 +100,16 @@ internal static class Patch_VerbCIWS_Targeting
             ? __instance.BurstWarmupTicksLeft
             : __instance.VerbPropsCE.warmupTime.SecondsToTicks();
 
+        var projectile = target as ProjectileCE;
+        bool startsNextTick = projectile?.TrajectoryWorker is BallisticsTrajectoryWorker;
         if (pProps.isInstant)
         {
-            Vector3 to = VerbCIWSAccess<T>.PredictPositions(__instance, target, ticksToSkip + 1)
-                .Skip(ticksToSkip)
-                .FirstOrFallback(Vector3.negativeInfinity);
-            if (to == Vector3.negativeInfinity)
+            Vector3 to = startsNextTick && ticksToSkip == 0
+                ? projectile.ExactPosition
+                : VerbCIWSAccess<T>.PredictPositions(__instance, target, ticksToSkip + 1)
+                    .Skip(startsNextTick ? ticksToSkip - 1 : ticksToSkip)
+                    .FirstOrFallback(Vector3.negativeInfinity);
+            if (to.Equals(Vector3.negativeInfinity))
             {
                 resultingLine = default;
                 targetPos = default;
@@ -131,7 +135,7 @@ internal static class Patch_VerbCIWS_Targeting
 
         // BallisticsTrajectoryWorker.PredictPositions yields (t + 1) first, while Skyfaller_Utility and
         // LerpedTrajectoryWorker yield (t + 0) first. Match i to the predictor's actual time origin.
-        int i = (target is ProjectileCE projTarget && projTarget.TrajectoryWorker is BallisticsTrajectoryWorker) ? 1 : 0;
+        int i = startsNextTick ? 1 : 0;
 
         bool hasPrev = false;
         Vector3 prevPos = default;
@@ -253,104 +257,83 @@ internal static class Patch_VerbCIWS_Targeting
             return true;
         }
 
-        Map map = __instance.Caster?.Map;
-        if (!__instance.Active || map == null)
-        {
-            target = LocalTargetInfo.Invalid;
-            __result = false;
+        target = LocalTargetInfo.Invalid;
+        __result = false;
+        var turret = __instance.Turret;
+        if (turret == null || __instance.Props == null || !CanOperate(turret, __instance))
             return false;
-        }
 
-        VerbProperties_CIWS props = __instance.Props;
-        Building_CIWS_CE selfTurret = __instance.Turret;
-        if (props == null || selfTurret == null)
+        var tracker = turret.Map.GetComponent<TurretTracker>();
+        var current = turret.currentTargetInt.Thing as T;
+        if (current != null && __instance.Targets.Contains(current) && CanSelect(__instance, current, tracker))
         {
-            target = LocalTargetInfo.Invalid;
-            __result = false;
-            return false;
-        }
-
-        float range = props.range;
-        float rangeSqr = range * range;
-        Vector3 casterCenter = __instance.Caster.TrueCenter();
-        TurretTracker tracker = map.GetComponent<TurretTracker>();
-        IEnumerable<ProjectileCE_CIWS> airborneInterceptors = ProjectileCE_CIWS.ProjectilesAt(map);
-
-        T selected = null;
-        foreach (T candidate in __instance.Targets)
-        {
-            if (candidate == null || candidate.Destroyed)
-            {
-                continue;
-            }
-
-            if (!props.Interceptable(candidate.def) ||
-                props.ignored.Contains(candidate.def) ||
-                selfTurret.IgnoredDefsSettings.Contains(candidate.def))
-            {
-                continue;
-            }
-
-            if (VerbCIWSAccess<T>.IsFriendlyTo(__instance, candidate))
-            {
-                continue;
-            }
-
-            bool claimedByOtherTurret = false;
-            if (tracker != null)
-            {
-                foreach (Building_CIWS_CE other in tracker.CIWS)
-                {
-                    if (other != null && !other.Destroyed && other.currentTargetInt.Thing == candidate)
-                    {
-                        claimedByOtherTurret = true;
-                        break;
-                    }
-                }
-            }
-            if (claimedByOtherTurret)
-            {
-                continue;
-            }
-
-            bool closingShotInFlight = false;
-            foreach (ProjectileCE_CIWS proj in airborneInterceptors)
-            {
-                if (proj != null && proj.intendedTarget.Thing == candidate && MathUtil.IsProjectileClosingOnTarget(proj, candidate))
-                {
-                    closingShotInFlight = true;
-                    break;
-                }
-            }
-            if (closingShotInFlight)
-            {
-                continue;
-            }
-
-            if (!__instance.TryFindCEShootLineFromTo(__instance.Caster.Position, candidate, out _, out Vector3 targetPos))
-            {
-                continue;
-            }
-
-            float minRange = props.EffectiveMinRange(candidate, __instance.Caster);
-            float distSqr = (targetPos - casterCenter).MagnitudeHorizontalSquared();
-            if (distSqr > minRange * minRange && distSqr < rangeSqr)
-            {
-                selected = candidate;
-                break;
-            }
-        }
-
-        if (selected != null)
-        {
-            target = selected;
+            target = current;
             __result = true;
             return false;
         }
 
-        target = null;
-        __result = false;
+        foreach (T candidate in __instance.Targets)
+        {
+            if (candidate == current || !CanSelect(__instance, candidate, tracker))
+                continue;
+
+            target = candidate;
+            __result = true;
+            break;
+        }
         return false;
+    }
+
+    private static readonly AccessTools.FieldRef<Building_TurretGunCE, bool> HoldFire =
+        AccessTools.FieldRefAccess<Building_TurretGunCE, bool>("holdFire");
+
+    private static readonly Func<Building_Turret, bool> IsStunned =
+        AccessTools.MethodDelegate<Func<Building_Turret, bool>>(AccessTools.PropertyGetter(typeof(Building_Turret), "IsStunned"));
+
+    private static bool CanOperate(Building_CIWS_CE turret, VerbCIWS verb) =>
+        turret.Spawned && verb.Active && !IsStunned(turret) && !HoldFire(turret) &&
+        !turret.isReloading && (turret.CompAmmo?.CanBeFiredNow ?? true) &&
+        (turret.MannableComp?.MannedNow ?? true);
+
+    private static bool CanIntercept(VerbCIWS verb, Thing candidate)
+    {
+        var turret = verb.Turret;
+        var props = verb.Props;
+        if (props == null || !props.Interceptable(candidate.def) || props.ignored.Contains(candidate.def) ||
+            turret.IgnoredDefsSettings.Contains(candidate.def) || !(turret.CompFireArc?.WithinFireArc(candidate) ?? true) ||
+            !verb.TryFindCEShootLineFromTo(turret.Position, candidate, out _, out Vector3 pos))
+            return false;
+
+        float min = props.EffectiveMinRange(candidate, turret);
+        float distance = (pos - turret.TrueCenter()).MagnitudeHorizontalSquared();
+        return distance > min * min && distance < props.range * props.range;
+    }
+
+    private static bool CanSelect<T>(VerbCIWS<T> verb, T candidate, TurretTracker tracker) where T : Thing
+    {
+        if (candidate == null || !candidate.Spawned || candidate.Map != verb.Caster.Map ||
+            !verb.Props.Interceptable(candidate.def) || VerbCIWSAccess<T>.IsFriendlyTo(verb, candidate))
+            return false;
+
+        // CE keeps currentTargetInt through burst cooldown. A round in flight owns no lock.
+        Building_CIWS_CE stale = null;
+        if (tracker != null)
+        {
+            foreach (var other in tracker.CIWS)
+            {
+                if (other == null || other == verb.Turret || other.currentTargetInt.Thing != candidate ||
+                    !other.Spawned || other.AttackVerb is not VerbCIWS owner)
+                    continue;
+                if (CanOperate(other, owner) && CanIntercept(owner, candidate))
+                    return false;
+                stale = other;
+            }
+        }
+        if (!CanIntercept(verb, candidate))
+            return false;
+
+        stale?.ResetCurrentTarget();
+        return true;
     }
 
     public static bool Prefix_IsFriendlyTo_NullGuard(

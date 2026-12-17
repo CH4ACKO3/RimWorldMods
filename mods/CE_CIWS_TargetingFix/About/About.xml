@@ -31,6 +31,6 @@
 
 - Continuous intercept solver: solves fractional tick crossings and removes the 1-tick prediction offset instead of breaking on exact integer mismatches, and prevents firing remaining burst shots at stale coordinates when no shoot line exists.
 - Radar fire-control dispersion fix: removes shot-0 horizontal range locking and random circular visibility scatter from CIWS bursts, and scales mounted recoil to match stabilized radar turrets.
-- Anti-tunneling 3D collision: checks continuous 3D segment-to-segment closest approach against incoming projectiles using ExactPosition rather than single-tick horizontal DrawPos checks.
-- Lockout &amp; mid-flight reload fix: stops receding missed shots from blocking follow-up targeting across the map, and guards VerbCIWSProjectile.IsFriendlyTo against null launchers after mid-fight reloads.</description>
+- Anti-tunneling 3D collision: checks continuous 3D closest approach along the relative flight path at a shared time within the tick using ExactPosition rather than single-tick horizontal DrawPos checks.
+- Lockout &amp; mid-flight reload fix: keeps one turret per target across bursts, allows follow-up fire while rounds are in flight, releases targets when a turret can no longer intercept, and guards VerbCIWSProjectile.IsFriendlyTo against null launchers after mid-fight reloads.</description>
 </ModMetaData>

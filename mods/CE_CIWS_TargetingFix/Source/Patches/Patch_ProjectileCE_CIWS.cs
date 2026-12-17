@@ -7,7 +7,7 @@ namespace CE_CIWS_TargetingFix.Patches;
 
 /// <summary>
 /// Replaces single-tick horizontal DrawPos distance checks on ProjectileCE_CIWS with continuous
-/// 3D segment-to-segment closest approach in ExactPosition space.
+/// 3D closest approach at a shared time within the tick.
 /// </summary>
 internal static class Patch_ProjectileCE_CIWS
 {
@@ -84,13 +84,9 @@ internal static class Patch_ProjectileCE_CIWS
         if (thing is ProjectileCE targetProj)
         {
             float radius = Mathf.Max(__instance.CollideDistance, CIWSFixMod.Settings.MinInterceptRadius);
-            float minDistSqr = MathUtil.ClosestPointsBetweenSegments(
-                p0,
-                p1,
-                targetProj.LastPos,
-                targetProj.ExactPosition,
-                out float s,
-                out _);
+            // A point on the relative segment uses the same tick fraction for both projectiles.
+            float minDistSqr = MathUtil.SegmentDistanceSqrToPoint(
+                p0 - targetProj.LastPos, p1 - targetProj.ExactPosition, Vector3.zero, out float s);
 
             if (minDistSqr <= radius * radius)
             {

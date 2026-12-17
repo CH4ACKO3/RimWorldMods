@@ -174,6 +174,19 @@ internal static class CIWSFixBootstrap
 
     private static int PatchGenericVerbCIWSTypes(Harmony harmony)
     {
+        // Harmony 3 binds the callback to each instantiation of the generic verb.
+        if (typeof(Harmony).Assembly.GetName().Version.Major >= 3)
+        {
+            var verb = typeof(VerbCIWS<>);
+            var patch = typeof(Patches.Patch_VerbCIWS_Targeting);
+            harmony.Patch(AccessTools.DeclaredMethod(verb, nameof(VerbCIWS.TryFindCEShootLineFromTo),
+                new[] { typeof(IntVec3), typeof(LocalTargetInfo), typeof(ShootLine).MakeByRefType(), typeof(Vector3).MakeByRefType() }),
+                prefix: new HarmonyMethod(patch, nameof(Patches.Patch_VerbCIWS_Targeting.Prefix_TryFindCEShootLineFromTo)));
+            harmony.Patch(AccessTools.DeclaredMethod(verb, nameof(VerbCIWS.TryFindNewTarget)),
+                prefix: new HarmonyMethod(patch, nameof(Patches.Patch_VerbCIWS_Targeting.Prefix_TryFindNewTarget)));
+            return 2;
+        }
+
         var genericTargets = new HashSet<Type>
         {
             typeof(VerbCIWS<ProjectileCE>),
