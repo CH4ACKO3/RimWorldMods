@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      mode:
+        type: choice
+        options: [build, verify, bootstrap]
+        default: build
+        description: Bootstrap uploads one private Workshop item
       mod:
         description: Mod directory name or all
         default: all
@@ -14,6 +19,10 @@ permissions:
   contents: read
 jobs:
   build:
+    outputs:
+      mod: ${{ steps.package.outputs.mod }}
+      linked: ${{ steps.package.outputs.linked }}
+      notes: ${{ steps.package.outputs.notes }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,15 +30,28 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Build packages
+        id: package
         shell: pwsh
         env:
           MOD: ${{ inputs.mod || 'all' }}
         run: |
-          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+          if ('${{ github.event_name }}' -eq 'push' -and $env:GITHUB_REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -cnotmatch '^([A-Za-z0-9_]+)/v\d+\.\d+\.\d+$') { throw 'Expected Mod/vX.Y.Z' }
             $env:MOD = $Matches[1]
+            $version = $env:GITHUB_REF_NAME.Split('/')[1].Substring(1)
+            if ($env:MOD -eq 'all') { throw 'Tag one mod at a time' }
+            $subject = git for-each-ref --format='%(contents:subject)' $env:GITHUB_REF
+            if (!$subject) { $subject = git log -1 --format=%s }
+            $notes = $env:GITHUB_REF_NAME + ' ' + ($subject -replace '["\\\r\n]', ' ')
+            if ($notes.Length -gt 500) { throw 'Shorten the release note' }
+            "notes=$notes" >> $env:GITHUB_OUTPUT
           }
-          ./Tools/Build.ps1 -Mod $env:MOD
+          if ($env:MOD -cnotmatch '^[A-Za-z0-9_]+$') { throw 'Invalid directory name' }
+          ./Tools/Build.ps1 -Mod $env:MOD -Version $version
+          "mod=$env:MOD" >> $env:GITHUB_OUTPUT
+          if (Test-Path "mods/$env:MOD/About/PublishedFileId.txt") {
+            "linked=true" >> $env:GITHUB_OUTPUT
+          }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: packages
@@ -46,5 +68,50 @@ jobs:
         with:
           name: packages
       - env:
+          NOTES: ${{ needs.build.outputs.notes }}
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" */*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --latest=false
+        run: gh release create "$GITHUB_REF_NAME" */*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --latest=false --notes "$NOTES"
+  workshop:
+    needs: [build, release]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      ((needs.release.result == 'success' && needs.build.outputs.linked == 'true') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        (inputs.mode == 'verify' || inputs.mode == 'bootstrap')))
+    runs-on: windows-latest
+    timeout-minutes: 15
+    environment: steam-workshop
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: rimworldmods-workshop
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: inputs.mode != 'verify'
+        with:
+          name: packages
+          path: artifacts
+      - name: Steam Workshop
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STEAM_SESSION_OUTPUT: ${{ runner.temp }}/session.json
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_CONFIG_VDF_BASE64: ${{ secrets.STEAM_CONFIG_VDF_BASE64 }}
+          MODE: ${{ inputs.mode || 'publish' }}
+          MOD: ${{ needs.build.outputs.mod }}
+          NOTES: ${{ needs.build.outputs.notes }}
+        run: ./Tools/Workshop.ps1 -Mode $env:MODE -Mod $env:MOD -Notes $env:NOTES
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: steam-session-state
+          path: ${{ runner.temp }}/session.json
+          if-no-files-found: ignore
+          retention-days: 90

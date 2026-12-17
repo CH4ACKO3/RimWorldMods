@@ -1,8 +1,15 @@
-param([string]$Mod = 'all')
+param([string]$Mod = 'all', [string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $mods = Get-ChildItem "$root/mods" -Directory | Where-Object { $Mod -eq 'all' -or $_.Name -ceq $Mod }
 if (!$mods) { throw "Unknown mod $Mod" }
+
+$ids = @{}
+foreach ($file in Get-ChildItem "$root/mods/*/About/PublishedFileId.txt") {
+    $id = (Get-Content $file -Raw).Trim()
+    if ($id -notmatch '^[1-9][0-9]+$' -or $ids.ContainsKey($id)) { throw "Invalid or duplicate Workshop ID in $file" }
+    $ids[$id] = $file
+}
 
 foreach ($dir in $mods) {
     $name = $dir.Name
@@ -33,5 +40,13 @@ foreach ($dir in $mods) {
     New-Item $assemblies -ItemType Directory -Force | Out-Null
     Copy-Item "$out/build/$name.dll" $assemblies
     Get-ChildItem $dir -Directory | Where-Object Name -ne Source | Copy-Item -Destination $package -Recurse -Force
+    if ($Version) {
+        $file = "$package/About/About.xml"
+        $xml = [xml](Get-Content $file -Raw)
+        $node = $xml.SelectSingleNode('/ModMetaData/modVersion')
+        if (!$node) { $node = $xml.DocumentElement.AppendChild($xml.CreateElement('modVersion')) }
+        $node.InnerText = $Version
+        $xml.Save($file)
+    }
     Compress-Archive -Path $package -DestinationPath "$out/$name.zip" -Force
 }
