@@ -28,7 +28,18 @@ foreach ($dir in $mods) {
         } finally { $archive.Dispose() }
     }
 
-    dotnet build $project -c Release -o "$out/build"
+    $extra = @()
+    if ($name -eq 'SimpleMendingYourself') {
+        $dll = $env:SimpleMendingAssemblyPath
+        if (!$dll) {
+            $dll = & "$PSScriptRoot/Fetch-SimpleMending.ps1" -OutputDirectory "$root/artifacts/refs/smy-$([guid]::NewGuid())"
+        }
+        if ((Get-FileHash -LiteralPath $dll).Hash -ne '54210D9BE6E7D0D77C3B09A5A6112F51EBEDFED619ABE56D5253A39D0DEF030A') {
+            throw 'Unexpected Simple Mending assembly'
+        }
+        $extra = @("-p:SimpleMendingAssemblyPath=$dll")
+    }
+    dotnet build $project @extra -c Release -o "$out/build"
     if ($LASTEXITCODE) { throw "Build failed for $name" }
     $package = "$out/package/$name"
     if (Test-Path -LiteralPath $package) {
@@ -39,14 +50,19 @@ foreach ($dir in $mods) {
     if ($name -eq 'LocalResearchSearch' -or (Test-Path "$dir/1.7")) { $assemblies = "$package/1.7/Assemblies" }
     New-Item $assemblies -ItemType Directory -Force | Out-Null
     Copy-Item "$out/build/$name.dll" $assemblies
-    Get-ChildItem $dir -Directory | Where-Object Name -ne Source | Copy-Item -Destination $package -Recurse -Force
+    Get-ChildItem $dir -Directory | Where-Object { $_.Name -notin @('Source','Docs') } | Copy-Item -Destination $package -Recurse -Force
+    foreach ($file in 'LoadFolders.xml','LICENSE','README.md') {
+        if (Test-Path "$dir/$file") { Copy-Item "$dir/$file" $package }
+    }
     if ($Version) {
         $file = "$package/About/About.xml"
         $xml = [xml](Get-Content $file -Raw)
         $node = $xml.SelectSingleNode('/ModMetaData/modVersion')
         if (!$node) { $node = $xml.DocumentElement.AppendChild($xml.CreateElement('modVersion')) }
-        $node.InnerText = $Version
-        $xml.Save($file)
+        if ($node.InnerText -ne $Version) {
+            $node.InnerText = $Version
+            $xml.Save($file)
+        }
     }
     Compress-Archive -Path $package -DestinationPath "$out/$name.zip" -Force
 }

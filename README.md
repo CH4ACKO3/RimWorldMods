@@ -4,6 +4,7 @@
 
 | 模组 | 用途 | 构建参考版本 |
 | --- | --- | --- |
+| [Simple Mending Yourself](mods/SimpleMendingYourself) | 让小人自行修补穿戴中的装备 | 1.6 |
 | [CE CIWS Targeting Fix](mods/CE_CIWS_TargetingFix) | 修复 Combat Extended 近防炮的目标锁定和拦截判定 | 1.6 |
 | [统一储物交互](mods/UnifiedStorageInteraction) | 合并多格储物建筑的右键菜单，支持 CE 批量拾取 | 1.7 |
 | [一键避难](mods/SimpleShelter) | 右键指定安全区，左键切换避难状态 | 1.7 |
@@ -17,6 +18,8 @@ CIWS 原有元数据也列出 1.7。当前构建使用公开的 CE 16.7.4.0，�
 安装 .NET 10 SDK 和 PowerShell 7，在仓库根目录执行 `./Tools/Build.ps1 -Mod SimpleShelter`。省略 `-Mod` 构建全部项目。将 `artifacts/SimpleShelter/SimpleShelter.zip` 解压到游戏的 Mods 目录即可。
 
 需要 CE 的项目自动下载并校验上游发布包。也可用环境变量 `CombatExtendedAssemblyPath` 指定本机 DLL 的绝对路径。
+
+自修模组在 Windows 上通过 SteamCMD 获取 Simple Mending 并核对版本。可设置环境变量 `SimpleMendingAssemblyPath` 指向本机的 `ComfyCuddlesWithEuterpe.dll`。
 
 ## 新增与发布
 

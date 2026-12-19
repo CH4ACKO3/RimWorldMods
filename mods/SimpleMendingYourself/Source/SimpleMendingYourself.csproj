@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RimWorldRef>1.6.4871</RimWorldRef>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ComfyCuddlesWithEuterpe" HintPath="$(SimpleMendingAssemblyPath)" Private="false" />
+  </ItemGroup>
+</Project>

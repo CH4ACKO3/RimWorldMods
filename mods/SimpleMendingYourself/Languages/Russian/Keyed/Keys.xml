@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<SMY_ModName>Самопочинка</SMY_ModName>
+	<SMY_UpperThreshold>Верхний порог прочности: {0} (снаряжение выше этого значения не чинится)</SMY_UpperThreshold>
+	<SMY_LowerThreshold>Нижний порог прочности: {0} (снаряжение ниже этого значения не чинится)</SMY_LowerThreshold>
+	<SMY_MinLaborSpeed>Минимальная скорость труда: {0} (более медленные пешки используют это значение)</SMY_MinLaborSpeed>
+	<SMY_SpeedMultiplier>Множитель скорости починки: {0} (масштабирует эффективную скорость труда для расчёта длительности починки)</SMY_SpeedMultiplier>
+	<SMY_PawnNotAllowed>Этому пешке не разрешена самопочинка на этом верстаке</SMY_PawnNotAllowed>
+	<SMY_NoItemsToMend>Нет снаряжения, удовлетворяющего условиям починки</SMY_NoItemsToMend>
+	<SMY_PawnFilterTab>Пешки</SMY_PawnFilterTab>
+	<SMY_AllowedPawns>Пешки, которым разрешена самопочинка на этом верстаке:</SMY_AllowedPawns>
+	<SMY_SelectAll>Выбрать всех</SMY_SelectAll>
+	<SMY_SelectNone>Снять выбор</SMY_SelectNone>
+</LanguageData>
